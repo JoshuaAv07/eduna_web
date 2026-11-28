@@ -1,0 +1,84 @@
+import { ObjectId } from 'mongodb'
+import type { AccountMode, PublicUser, UserDoc } from '@/types/user'
+import { getDb } from '@/server/db/client'
+import { usersCol } from '@/server/db/collections'
+
+export function toPublicUser(user: UserDoc): PublicUser {
+  return {
+    id: user._id.toHexString(),
+    clerkId: user.clerkId,
+    email: user.email,
+    name: user.name,
+    phone: user.phone,
+    gender: user.gender,
+    modes: user.modes,
+    activeMode: user.activeMode,
+    avatarPublicUrl: user.avatarPublicUrl,
+    kycStatus: user.kyc.status,
+  }
+}
+
+export async function findUserByEmail(email: string) {
+  const db = await getDb()
+  return usersCol(db).findOne({ email: email.toLowerCase() })
+}
+
+export async function findUserByClerkId(clerkId: string) {
+  const db = await getDb()
+  return usersCol(db).findOne({ clerkId })
+}
+
+export async function findUserById(id: string) {
+  const db = await getDb()
+  return usersCol(db).findOne({ _id: new ObjectId(id) })
+}
+
+export async function upsertByClerkId(input: {
+  clerkId: string
+  email: string
+  name: string
+  avatarPublicUrl?: string
+}) {
+  const db = await getDb()
+  const now = new Date()
+  const email = input.email.toLowerCase()
+  await usersCol(db).updateOne(
+    { clerkId: input.clerkId },
+    {
+      $set: {
+        email,
+        name: input.name,
+        avatarPublicUrl: input.avatarPublicUrl,
+        updatedAt: now,
+      },
+      $setOnInsert: {
+        clerkId: input.clerkId,
+        phone: '',
+        modes: ['parent'],
+        activeMode: 'parent',
+        kyc: { status: 'missing' },
+        createdAt: now,
+      },
+    },
+    { upsert: true },
+  )
+  const user = await findUserByClerkId(input.clerkId)
+  if (!user) throw new Error('No se pudo sincronizar el perfil')
+  return user
+}
+
+export async function setActiveMode(id: string, mode: AccountMode) {
+  const db = await getDb()
+  await usersCol(db).updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { activeMode: mode, updatedAt: new Date() }, $addToSet: { modes: mode } },
+  )
+}
+
+export async function updateUser(id: string, patch: Partial<UserDoc>) {
+  const db = await getDb()
+  await usersCol(db).updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { ...patch, updatedAt: new Date() } },
+  )
+}

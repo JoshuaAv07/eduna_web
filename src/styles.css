@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@import "@clerk/ui/themes/shadcn.css";
+
+@theme {
+  --color-cream: #e8d0c4;
+  --color-blush: #e7b8bc;
+  --color-rose: #d99298;
+  --color-lilac: #c4b4e2;
+  --color-sage: #9cc4b4;
+  --color-peach: #e8b89a;
+  --color-paper: #dcc4d0;
+  --color-ink: #3d3340;
+  --color-mute: #6f5f6c;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Archivo Condensed", "Archivo", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}

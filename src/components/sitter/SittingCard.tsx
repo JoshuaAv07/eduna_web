@@ -1,0 +1,44 @@
+import { useState } from 'react'
+import { useRouter } from '@tanstack/react-router'
+import { useServerFn } from '@tanstack/react-start'
+import { claimSittingFn } from '@/server/functions/sittings'
+import type { PublicSitting } from '@/types/sitting'
+
+export function SittingCard({ sitting }: { sitting: PublicSitting }) {
+  const router = useRouter()
+  const claim = useServerFn(claimSittingFn)
+  const [error, setError] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
+
+  async function take() {
+    setPending(true)
+    setError(null)
+    try {
+      await claim({ data: { sittingId: sitting.id } })
+      await router.invalidate()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo tomar')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <article className="border border-ink/10 bg-sage p-4">
+      <p className="font-display text-lg font-bold uppercase">{sitting.address}</p>
+      <p className="text-sm text-mute">
+        {new Date(sitting.startAt).toLocaleString()} · {sitting.childrenCount} niños
+      </p>
+      {sitting.notes ? <p className="mt-1 text-sm">{sitting.notes}</p> : null}
+      {error ? <p className="mt-2 text-sm">{error}</p> : null}
+      <button
+        type="button"
+        onClick={take}
+        disabled={pending}
+        className="mt-3 bg-rose px-3 py-1.5 text-xs font-semibold uppercase"
+      >
+        {pending ? 'Tomando…' : 'Tomar sitting'}
+      </button>
+    </article>
+  )
+}
