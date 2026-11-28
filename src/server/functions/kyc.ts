@@ -1,8 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
+import { clerkClient } from '@clerk/tanstack-react-start/server'
 import { packFormFile, unpackFile } from '@/lib/form-file'
 import { assertUpload, kycMetaSchema } from '@/lib/validators/kyc'
 import { requireSession } from '@/lib/session'
-import { storeUpload } from '@/lib/storage'
+import { displayAvatarUrl, storeUpload } from '@/lib/storage'
 import type { KycRecord } from '@/types/kyc'
 import { findUserById, toPublicUser, updateUser } from '@/server/db/repositories/users'
 
@@ -39,6 +40,13 @@ export const submitKycFn = createServerFn({ method: 'POST' })
     if (selfie) {
       const stored = await storeUpload({ ownerId: session.userId, folder: 'avatars', access: 'public', ...selfie })
       avatarUrl = stored.url
+      try {
+        await clerkClient().users.updateUserProfileImage(session.clerkId, {
+          file: new Blob([new Uint8Array(selfie.bytes)], { type: selfie.contentType }),
+        })
+      } catch {
+        // Mongo copy is enough if Clerk image update fails
+      }
     }
 
     const kyc: KycRecord = {
@@ -68,5 +76,6 @@ export const submitKycFn = createServerFn({ method: 'POST' })
     })
     const next = await findUserById(session.userId)
     if (!next) throw new Error('Usuario no encontrado')
-    return toPublicUser(next)
+    const publicUser = toPublicUser(next)
+    return { ...publicUser, avatarPublicUrl: await displayAvatarUrl(next.avatarPublicUrl) }
   })

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { submitKycFn } from '@/server/functions/kyc'
@@ -9,6 +9,18 @@ export function KycForm({ profile }: { profile: PublicUser }) {
   const submitKyc = useServerFn(submitKycFn)
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [preview, setPreview] = useState(profile.avatarPublicUrl)
+
+  useEffect(() => {
+    setPreview(profile.avatarPublicUrl)
+  }, [profile.avatarPublicUrl])
+
+  function onPickPhoto(file: File | null) {
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => setPreview(typeof reader.result === 'string' ? reader.result : undefined)
+    reader.readAsDataURL(file)
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -17,7 +29,6 @@ export function KycForm({ profile }: { profile: PublicUser }) {
     try {
       await submitKyc({ data: new FormData(event.currentTarget) })
       await router.invalidate()
-      await router.navigate({ to: '/parent' })
     } catch (err) {
       const message =
         err && typeof err === 'object' && 'message' in err ? String(err.message) : 'No se pudo guardar'
@@ -32,8 +43,9 @@ export function KycForm({ profile }: { profile: PublicUser }) {
       <p className="text-sm text-mute">
         Actualiza tu foto, tu identificación y los datos de trabajo o escuela.
       </p>
-      {profile.avatarPublicUrl ? (
-        <img src={profile.avatarPublicUrl} alt="Foto de perfil" className="h-20 w-20 object-cover" />
+      <p className="text-xs font-semibold tracking-wide uppercase text-mute">Foto actual</p>
+      {preview ? (
+        <img src={preview} alt="" className="h-24 w-24 border border-ink/10 object-cover" />
       ) : (
         <p className="text-sm">Aún no hay foto.</p>
       )}
@@ -44,6 +56,7 @@ export function KycForm({ profile }: { profile: PublicUser }) {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           required={!profile.avatarPublicUrl}
+          onChange={(event) => onPickPhoto(event.target.files?.[0] ?? null)}
           className="mt-1 block w-full bg-cream px-3 py-2 text-sm text-ink"
         />
       </label>
