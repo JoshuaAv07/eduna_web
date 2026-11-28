@@ -13,3 +13,6 @@ dist-ssr
 __unconfig*
 todos.json
 scripts/clerk-config.dev.json
+
+.vercel
+.env*
