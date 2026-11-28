@@ -16,7 +16,7 @@ function CartaPage() {
       <div className="no-print mb-6 flex items-center justify-between gap-3">
         <h1 className="font-display text-xl font-bold uppercase">Carta de horas</h1>
         <button type="button" className="bg-rose px-4 py-2 text-sm font-semibold uppercase" onClick={() => window.print()}>
-          Imprimir
+          Descargar / imprimir
         </button>
       </div>
       <HoursLetterSheet letter={letter} />

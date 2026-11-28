@@ -3,7 +3,7 @@ import type { PublicSitting, SittingDoc } from '@/types/sitting'
 import { getDb } from '@/server/db/client'
 import { sittingsCol } from '@/server/db/collections'
 
-export function toPublicSitting(doc: SittingDoc): PublicSitting {
+export function toPublicSitting(doc: SittingDoc, parentName?: string): PublicSitting {
   return {
     id: doc._id.toHexString(),
     address: doc.address,
@@ -12,6 +12,7 @@ export function toPublicSitting(doc: SittingDoc): PublicSitting {
     childrenCount: doc.childrenCount,
     notes: doc.notes,
     status: doc.status,
+    parentName,
   }
 }
 
@@ -96,9 +97,17 @@ export async function claimedSittingsForParent(parentId: string) {
   return sittingsCol(db)
     .find({
       parentId: new ObjectId(parentId),
-      status: 'claimed',
+      status: { $in: ['claimed', 'completed'] },
       claimedBySitterId: { $exists: true },
     })
+    .sort({ startAt: -1 })
+    .toArray()
+}
+
+export async function completedSittingsForSitter(sitterId: string) {
+  const db = await getDb()
+  return sittingsCol(db)
+    .find({ claimedBySitterId: new ObjectId(sitterId), status: 'completed' })
     .sort({ startAt: -1 })
     .toArray()
 }

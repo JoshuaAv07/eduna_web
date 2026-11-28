@@ -52,7 +52,7 @@ export function ClaimHoursLetter({ letters }: { letters: PublicHoursLetter[] }) 
                   params={{ letterId: letter.id }}
                   className="bg-sage px-3 py-1.5 text-xs font-semibold uppercase"
                 >
-                  Ver / imprimir
+                  Descargar
                 </Link>
               </div>
             </li>

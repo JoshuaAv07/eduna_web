@@ -17,6 +17,7 @@ import {
   attachBooking,
   cancelOpenSitting,
   claimOpenSitting,
+  completedSittingsForSitter,
   findSitting,
   insertSitting,
   listOpenSittings,
@@ -68,6 +69,19 @@ export const mySittingsFn = createServerFn({ method: 'GET' }).handler(async () =
 export const openSittingsFn = createServerFn({ method: 'GET' }).handler(async () => {
   const rows = await listOpenSittings()
   return rows.map(toPublicSitting)
+})
+
+export const myCompletedSittingsFn = createServerFn({ method: 'GET' }).handler(async () => {
+  const session = await requireSession()
+  const sitter = await findSitterByUser(session.userId)
+  if (!sitter) return []
+  const rows = await completedSittingsForSitter(sitter._id.toHexString())
+  const listed = []
+  for (const row of rows) {
+    const parent = await findUserById(row.parentId.toHexString())
+    listed.push(toPublicSitting(row, parent?.name))
+  }
+  return listed
 })
 
 export const findSittingsFn = createServerFn({ method: 'POST' })

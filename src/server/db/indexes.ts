@@ -31,6 +31,7 @@ export async function ensureIndexes(db: Db) {
     sittingsCol(db).createIndexes([
       { key: { parentId: 1, startAt: -1 }, name: 'sittings_parent' },
       { key: { status: 1, startAt: 1 }, name: 'sittings_open' },
+      { key: { claimedBySitterId: 1, status: 1, startAt: -1 }, name: 'sittings_sitter' },
       { key: { location: '2dsphere' }, name: 'sittings_location_2dsphere' },
     ]),
     hoursCol(db).createIndex({ sitterId: 1, createdAt: -1 }, { name: 'hours_sitter' }),

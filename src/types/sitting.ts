@@ -1,7 +1,7 @@
 import type { ObjectId } from 'mongodb'
 import type { GeoPoint } from '@/types/geo'
 
-export type SittingStatus = 'open' | 'claimed' | 'cancelled'
+export type SittingStatus = 'open' | 'claimed' | 'completed' | 'cancelled'
 
 export type SittingDoc = {
   _id: ObjectId
@@ -27,4 +27,5 @@ export type PublicSitting = {
   childrenCount: number
   notes: string
   status: SittingStatus
+  parentName?: string
 }

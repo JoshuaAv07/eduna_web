@@ -1,6 +1,6 @@
-import { config } from 'dotenv'
 import { createClerkClient } from '@clerk/backend'
 import { MongoClient, ObjectId } from 'mongodb'
+import { mongoEnv, mongoUri } from '../src/lib/env.ts'
 import { DEFAULT_FLAGS } from '../src/types/flags.ts'
 import {
   COORD_ID,
@@ -18,26 +18,16 @@ process.on('unhandledRejection', (err) => {
   console.error('unhandled', err)
 })
 
-config({ path: '.env.local' })
-config({ path: '.env' })
-
 const schoolId = new ObjectId(SCHOOL_ID)
 const coordId = new ObjectId(COORD_ID)
-
-function uri() {
-  const user = encodeURIComponent(process.env.MONGO_USER ?? '')
-  const pass = encodeURIComponent(process.env.MONGO_PASS ?? '')
-  const host = process.env.MONGO_HOST ?? 'api-example.bx3ji.mongodb.net'
-  return `mongodb+srv://${user}:${pass}@${host}/`
-}
 
 async function main() {
   const secretKey = process.env.CLERK_SECRET_KEY
   if (!secretKey) throw new Error('CLERK_SECRET_KEY missing')
   const clerk = createClerkClient({ secretKey })
-  const mongo = new MongoClient(uri())
+  const mongo = new MongoClient(mongoUri())
   await mongo.connect()
-  const db = mongo.db(process.env.MONGO_DB ?? 'eduna')
+  const db = mongo.db(mongoEnv().db)
   const parentIds: Record<string, ObjectId> = {}
   const sitterDocIds: Record<string, ObjectId> = {}
 
@@ -108,7 +98,7 @@ async function main() {
     name: `${tester.first} ${tester.last}`,
     gender: 'male',
     modes: ['parent', 'sitter'],
-    activeMode: 'parent',
+    activeMode: 'sitter',
     lng: tester.lng,
     lat: tester.lat,
     phone: '6143333333',
