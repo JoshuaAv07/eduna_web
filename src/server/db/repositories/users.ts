@@ -15,6 +15,7 @@ export function toPublicUser(user: UserDoc): PublicUser {
     activeMode: user.activeMode,
     avatarPublicUrl: user.avatarPublicUrl,
     kycStatus: user.kyc.status,
+    needsSelfie: user.kyc.status !== 'verified' && !user.avatarPublicUrl,
   }
 }
 
@@ -48,7 +49,6 @@ export async function upsertByClerkId(input: {
       $set: {
         email,
         name: input.name,
-        avatarPublicUrl: input.avatarPublicUrl,
         updatedAt: now,
       },
       $setOnInsert: {
@@ -57,11 +57,21 @@ export async function upsertByClerkId(input: {
         modes: ['parent'],
         activeMode: 'parent',
         kyc: { status: 'missing' },
+        avatarPublicUrl: input.avatarPublicUrl,
         createdAt: now,
       },
     },
     { upsert: true },
   )
+  if (input.avatarPublicUrl) {
+    await usersCol(db).updateOne(
+      {
+        clerkId: input.clerkId,
+        $or: [{ avatarPublicUrl: { $exists: false } }, { avatarPublicUrl: '' }, { avatarPublicUrl: null }],
+      },
+      { $set: { avatarPublicUrl: input.avatarPublicUrl } },
+    )
+  }
   const user = await findUserByClerkId(input.clerkId)
   if (!user) throw new Error('No se pudo sincronizar el perfil')
   return user

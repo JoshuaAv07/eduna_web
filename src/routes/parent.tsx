@@ -1,18 +1,11 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
-import { createServerFn } from '@tanstack/react-start'
-import { readSession } from '@/lib/session'
+import { createFileRoute } from '@tanstack/react-router'
+import { requireVerifiedFn } from '@/server/functions/gate'
 import { mySittingsFn } from '@/server/functions/sittings'
 import { PostSittingForm } from '@/components/parent/PostSittingForm'
 import { MySittings } from '@/components/parent/MySittings'
 
-const requireUserFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const session = await readSession()
-  if (!session) throw redirect({ to: '/sign-in' })
-  return session
-})
-
 export const Route = createFileRoute('/parent')({
-  beforeLoad: () => requireUserFn(),
+  beforeLoad: () => requireVerifiedFn(),
   loader: () => mySittingsFn(),
   component: ParentPage,
 })

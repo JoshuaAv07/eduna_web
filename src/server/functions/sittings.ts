@@ -6,6 +6,7 @@ import {
   sittingIdSchema,
 } from '@/lib/validators/sitting'
 import { atPlaceHour } from '@/lib/hours'
+import { assertKycVerified } from '@/lib/kyc-gate'
 import { requireSession } from '@/lib/session'
 import { createBookingPin } from '@/lib/pins'
 import { point } from '@/types/geo'
@@ -32,6 +33,7 @@ export const postSittingFn = createServerFn({ method: 'POST' })
     const session = await requireSession()
     const parent = await findUserById(session.userId)
     if (!parent) throw new Error('Usuario no encontrado')
+    assertKycVerified(parent.kyc.status)
     const now = new Date()
     const created = []
     for (let i = 0; i < data.durationHours; i++) {
@@ -82,6 +84,7 @@ export const claimSittingFn = createServerFn({ method: 'POST' })
     const session = await requireSession()
     const user = await findUserById(session.userId)
     if (!user) throw new Error('Usuario no encontrado')
+    assertKycVerified(user.kyc.status)
     const flags = await getLaunchFlags()
     if (!canBeSitter(user, flags)) {
       throw new Error('El lanzamiento actual solo admite niñeras mujeres')

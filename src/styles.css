@@ -15,6 +15,29 @@
   --font-display: "Archivo Condensed", "Archivo", sans-serif;
 }
 
+:root {
+  --background: #e8d0c4;
+  --foreground: #3d3340;
+  --card: #f4e3d8;
+  --card-foreground: #3d3340;
+  --popover: #f4e3d8;
+  --popover-foreground: #3d3340;
+  --primary: #d99298;
+  --primary-foreground: #3d3340;
+  --muted: #e0c8d4;
+  --muted-foreground: #6f5f6c;
+  --accent: #c4b4e2;
+  --accent-foreground: #3d3340;
+  --destructive: #b54a55;
+  --input: #efe0d6;
+  --ring: #d99298;
+  --border: rgb(61 51 64 / 0.16);
+  --color-black: #3d3340;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+}
+
 * {
   box-sizing: border-box;
 }

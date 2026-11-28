@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CoordinatorRouteImport } from './routes/coordinator'
+import { Route as KycRouteImport } from './routes/kyc'
 import { Route as ParentRouteImport } from './routes/parent'
 import { Route as SitterRouteImport } from './routes/sitter'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const CoordinatorRoute = CoordinatorRouteImport.update({
   id: '/coordinator',
   path: '/coordinator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KycRoute = KycRouteImport.update({
+  id: '/kyc',
+  path: '/kyc',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParentRoute = ParentRouteImport.update({
@@ -50,6 +56,7 @@ const SignUpSplatRoute = SignUpSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/coordinator': typeof CoordinatorRoute
+  '/kyc': typeof KycRoute
   '/parent': typeof ParentRoute
   '/sitter': typeof SitterRoute
   '/sign-in/$': typeof SignInSplatRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/coordinator': typeof CoordinatorRoute
+  '/kyc': typeof KycRoute
   '/parent': typeof ParentRoute
   '/sitter': typeof SitterRoute
   '/sign-in/$': typeof SignInSplatRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/coordinator': typeof CoordinatorRoute
+  '/kyc': typeof KycRoute
   '/parent': typeof ParentRoute
   '/sitter': typeof SitterRoute
   '/sign-in/$': typeof SignInSplatRoute
@@ -75,13 +84,27 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/coordinator' | '/parent' | '/sitter' | '/sign-in/$' | '/sign-up/$'
+    | '/'
+    | '/coordinator'
+    | '/kyc'
+    | '/parent'
+    | '/sitter'
+    | '/sign-in/$'
+    | '/sign-up/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/coordinator' | '/parent' | '/sitter' | '/sign-in/$' | '/sign-up/$'
+  to:
+    | '/'
+    | '/coordinator'
+    | '/kyc'
+    | '/parent'
+    | '/sitter'
+    | '/sign-in/$'
+    | '/sign-up/$'
   id:
     | '__root__'
     | '/'
     | '/coordinator'
+    | '/kyc'
     | '/parent'
     | '/sitter'
     | '/sign-in/$'
@@ -91,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CoordinatorRoute: typeof CoordinatorRoute
+  KycRoute: typeof KycRoute
   ParentRoute: typeof ParentRoute
   SitterRoute: typeof SitterRoute
   SignInSplatRoute: typeof SignInSplatRoute
@@ -111,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/coordinator'
       fullPath: '/coordinator'
       preLoaderRoute: typeof CoordinatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kyc': {
+      id: '/kyc'
+      path: '/kyc'
+      fullPath: '/kyc'
+      preLoaderRoute: typeof KycRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/parent': {
@@ -147,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CoordinatorRoute: CoordinatorRoute,
+  KycRoute: KycRoute,
   ParentRoute: ParentRoute,
   SitterRoute: SitterRoute,
   SignInSplatRoute: SignInSplatRoute,

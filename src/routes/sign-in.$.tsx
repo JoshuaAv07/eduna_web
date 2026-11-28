@@ -10,7 +10,7 @@ function Page() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center bg-cream">
       <Suspense>
-        <SignIn />
+        <SignIn fallbackRedirectUrl="/kyc" />
       </Suspense>
     </div>
   )

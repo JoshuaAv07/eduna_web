@@ -32,4 +32,5 @@ export type PublicUser = {
   activeMode: AccountMode
   avatarPublicUrl?: string
   kycStatus: KycRecord['status']
+  needsSelfie: boolean
 }

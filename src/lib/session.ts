@@ -22,7 +22,7 @@ export async function readSession(): Promise<SessionPayload | null> {
     clerkId: userId,
     email,
     name,
-    avatarPublicUrl: clerkUser.imageUrl,
+    avatarPublicUrl: clerkUser.hasImage ? clerkUser.imageUrl : undefined,
   })
 
   const coordinator = await findCoordinatorByEmail(email)
@@ -33,6 +33,8 @@ export async function readSession(): Promise<SessionPayload | null> {
     role: coordinator ? 'coordinator' : 'user',
     coordinatorId: coordinator?._id.toHexString(),
     mode: appUser.activeMode,
+    kycStatus: appUser.kyc.status,
+    needsSelfie: appUser.kyc.status !== 'verified' && !appUser.avatarPublicUrl,
   }
 }
 

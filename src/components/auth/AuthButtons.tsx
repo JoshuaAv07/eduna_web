@@ -14,7 +14,7 @@ export function AuthButtons() {
               Entrar
             </button>
           </SignInButton>
-          <SignUpButton>
+          <SignUpButton forceRedirectUrl="/kyc" fallbackRedirectUrl="/kyc">
             <button
               type="button"
               className="bg-rose px-3 py-1.5 text-xs font-semibold tracking-wide text-ink"

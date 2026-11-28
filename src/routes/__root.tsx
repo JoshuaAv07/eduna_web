@@ -1,5 +1,4 @@
 import { ClerkProvider } from '@clerk/tanstack-react-start'
-import { shadcn } from '@clerk/ui/themes'
 import {
   HeadContent,
   Link,
@@ -9,6 +8,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { AuthButtons } from '@/components/auth/AuthButtons'
+import { clerkAppearance } from '@/lib/clerk-appearance'
 import { ModeNav } from '@/components/shared/ModeNav'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
@@ -49,7 +49,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="min-h-screen bg-cream font-sans text-ink">
-        <ClerkProvider appearance={{ theme: shadcn }}>
+        <ClerkProvider appearance={clerkAppearance}>
           <header className="border-b border-ink/10 bg-lilac text-ink">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
               <Link
