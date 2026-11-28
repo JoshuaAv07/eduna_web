@@ -57,3 +57,18 @@ body {
 .font-display {
   font-family: var(--font-display);
 }
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    border: none !important;
+    background: white !important;
+  }
+}

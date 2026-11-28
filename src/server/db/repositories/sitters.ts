@@ -9,6 +9,11 @@ export async function findSitterByUser(userId: string) {
   return sittersCol(db).findOne({ userId: new ObjectId(userId) })
 }
 
+export async function findSitterById(id: string) {
+  const db = await getDb()
+  return sittersCol(db).findOne({ _id: new ObjectId(id) })
+}
+
 export async function upsertSitter(
   userId: string,
   data: Omit<SitterDoc, '_id' | 'userId' | 'createdAt' | 'hoursCompleted' | 'hoursTarget'>,

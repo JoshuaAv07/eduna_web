@@ -91,6 +91,18 @@ export async function reopenSitting(sittingId: string, parentId: string) {
   )
 }
 
+export async function claimedSittingsForParent(parentId: string) {
+  const db = await getDb()
+  return sittingsCol(db)
+    .find({
+      parentId: new ObjectId(parentId),
+      status: 'claimed',
+      claimedBySitterId: { $exists: true },
+    })
+    .sort({ startAt: -1 })
+    .toArray()
+}
+
 export async function cancelOpenSitting(sittingId: string, parentId: string) {
   const db = await getDb()
   return sittingsCol(db).findOneAndUpdate(

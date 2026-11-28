@@ -57,6 +57,15 @@ export function formatHourSlot(startAt: string, hours = 1) {
   return `${day} · ${clock(start)} – ${clock(end)}`
 }
 
+export function formatLongDate(value: string | Date) {
+  return new Intl.DateTimeFormat('es-MX', {
+    timeZone: DEFAULT_PLACE.tz,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(typeof value === 'string' ? new Date(value) : value)
+}
+
 export function ymdInPlace(daysFromNow = 0) {
   const next = partsInTz(new Date(Date.now() + daysFromNow * 864e5))
   return `${next.year}-${pad(next.month)}-${pad(next.day)}`

@@ -3,6 +3,7 @@ import type { BookingDoc } from '@/types/booking'
 import type { SittingDoc } from '@/types/sitting'
 import type { CoordinatorDoc, RosterDoc, SchoolDoc } from '@/types/school'
 import type { FeatureFlags } from '@/types/flags'
+import type { HoursLetterDoc } from '@/types/hours-letter'
 import type { HoursLedgerDoc, SitterDoc } from '@/types/sitter'
 import type { UserDoc } from '@/types/user'
 import { mongoEnv } from '@/lib/env'
@@ -53,6 +54,10 @@ export function coordinatorsCol(db: Db): Collection<CoordinatorDoc> {
 
 export function hoursCol(db: Db): Collection<HoursLedgerDoc> {
   return db.collection('hoursLedger')
+}
+
+export function hoursLettersCol(db: Db): Collection<HoursLetterDoc> {
+  return db.collection('hoursLetters')
 }
 
 export function filesCol(db: Db) {

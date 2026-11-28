@@ -6,6 +6,11 @@ import {
   schoolsCol,
 } from '@/server/db/collections'
 
+export async function findSchoolById(id: ObjectId) {
+  const db = await getDb()
+  return schoolsCol(db).findOne({ _id: id })
+}
+
 export async function listSchools() {
   const db = await getDb()
   return schoolsCol(db).find().toArray()

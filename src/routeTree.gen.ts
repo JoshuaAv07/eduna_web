@@ -14,6 +14,7 @@ import { Route as CoordinatorRouteImport } from './routes/coordinator'
 import { Route as KycRouteImport } from './routes/kyc'
 import { Route as ParentRouteImport } from './routes/parent'
 import { Route as SitterRouteImport } from './routes/sitter'
+import { Route as CartaLetterIdRouteImport } from './routes/carta.$letterId'
 import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
 import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as ApiFilesKindIdRouteImport } from './routes/api/files.$kind.$id'
@@ -43,6 +44,11 @@ const SitterRoute = SitterRouteImport.update({
   path: '/sitter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CartaLetterIdRoute = CartaLetterIdRouteImport.update({
+  id: '/carta/$letterId',
+  path: '/carta/$letterId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInSplatRoute = SignInSplatRouteImport.update({
   id: '/sign-in/$',
   path: '/sign-in/$',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/kyc': typeof KycRoute
   '/parent': typeof ParentRoute
   '/sitter': typeof SitterRoute
+  '/carta/$letterId': typeof CartaLetterIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/api/files/$kind/$id': typeof ApiFilesKindIdRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/kyc': typeof KycRoute
   '/parent': typeof ParentRoute
   '/sitter': typeof SitterRoute
+  '/carta/$letterId': typeof CartaLetterIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/api/files/$kind/$id': typeof ApiFilesKindIdRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/kyc': typeof KycRoute
   '/parent': typeof ParentRoute
   '/sitter': typeof SitterRoute
+  '/carta/$letterId': typeof CartaLetterIdRoute
   '/sign-in/$': typeof SignInSplatRoute
   '/sign-up/$': typeof SignUpSplatRoute
   '/api/files/$kind/$id': typeof ApiFilesKindIdRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/parent'
     | '/sitter'
+    | '/carta/$letterId'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/files/$kind/$id'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/parent'
     | '/sitter'
+    | '/carta/$letterId'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/files/$kind/$id'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/kyc'
     | '/parent'
     | '/sitter'
+    | '/carta/$letterId'
     | '/sign-in/$'
     | '/sign-up/$'
     | '/api/files/$kind/$id'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   KycRoute: typeof KycRoute
   ParentRoute: typeof ParentRoute
   SitterRoute: typeof SitterRoute
+  CartaLetterIdRoute: typeof CartaLetterIdRoute
   SignInSplatRoute: typeof SignInSplatRoute
   SignUpSplatRoute: typeof SignUpSplatRoute
   ApiFilesKindIdRoute: typeof ApiFilesKindIdRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/carta/$letterId': {
+      id: '/carta/$letterId'
+      path: '/carta/$letterId'
+      fullPath: '/carta/$letterId'
+      preLoaderRoute: typeof CartaLetterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in/$': {
       id: '/sign-in/$'
       path: '/sign-in/$'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   KycRoute: KycRoute,
   ParentRoute: ParentRoute,
   SitterRoute: SitterRoute,
+  CartaLetterIdRoute: CartaLetterIdRoute,
   SignInSplatRoute: SignInSplatRoute,
   SignUpSplatRoute: SignUpSplatRoute,
   ApiFilesKindIdRoute: ApiFilesKindIdRoute,
