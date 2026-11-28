@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { modeSchema } from '@/lib/validators/sitter'
 import { requireSession } from '@/lib/session'
-import { genderAllowed, getLaunchFlags } from '@/server/db/repositories/flags'
+import { canBeSitter, getLaunchFlags } from '@/server/db/repositories/flags'
 import { findSitterByUser } from '@/server/db/repositories/sitters'
 import { findUserById, setActiveMode, toPublicUser } from '@/server/db/repositories/users'
 
@@ -17,7 +17,7 @@ export const switchModeFn = createServerFn({ method: 'POST' })
     }
     if (data.mode === 'sitter') {
       const flags = await getLaunchFlags()
-      if (!user.gender || !genderAllowed(user.gender, flags)) {
+      if (!canBeSitter(user, flags)) {
         throw new Error('El lanzamiento actual solo admite niñeras mujeres')
       }
       const sitter = await findSitterByUser(user._id.toHexString())

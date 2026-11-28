@@ -15,6 +15,7 @@ export type SitterDoc = {
   hourlyRateMxn: number
   available: boolean
   gender: 'female' | 'male' | 'other'
+  testMaleOverride?: boolean
   location?: GeoPoint
   createdAt: Date
 }

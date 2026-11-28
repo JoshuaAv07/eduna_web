@@ -20,13 +20,13 @@ export async function seedLaunchData(db: Db) {
   await schoolsCol(db).updateOne(
     { _id: SCHOOL_ID },
     {
-      $setOnInsert: {
-        _id: SCHOOL_ID,
-        name: 'Escuela Normal Superior de México',
+      $set: {
+        name: 'Escuela Normal del Estado de Chihuahua',
         campus: 'Centro',
-        city: 'Ciudad de México',
-        state: 'CDMX',
+        city: 'Chihuahua',
+        state: 'Chih.',
       },
+      $setOnInsert: { _id: SCHOOL_ID },
     },
     { upsert: true },
   )

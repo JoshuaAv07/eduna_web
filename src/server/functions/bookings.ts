@@ -73,7 +73,12 @@ export const verifyPinFn = createServerFn({ method: 'POST' })
       await setBookingStatus(data.bookingId, 'in_progress')
       return { status: 'in_progress' as const }
     }
-    const hours = Math.max(1, Math.round((Date.now() - booking.startAt.getTime()) / 36e5))
+    const hours = Math.max(
+      1,
+      booking.endAt
+        ? Math.round((booking.endAt.getTime() - booking.startAt.getTime()) / 36e5)
+        : 1,
+    )
     await setBookingStatus(data.bookingId, 'completed', {
       endAt: new Date(),
       hoursLogged: hours,

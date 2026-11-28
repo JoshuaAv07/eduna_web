@@ -8,6 +8,7 @@ export function toPublicSitting(doc: SittingDoc): PublicSitting {
     id: doc._id.toHexString(),
     address: doc.address,
     startAt: doc.startAt.toISOString(),
+    hours: doc.hours ?? 1,
     childrenCount: doc.childrenCount,
     notes: doc.notes,
     status: doc.status,
@@ -23,8 +24,16 @@ export async function insertSitting(doc: Omit<SittingDoc, '_id'>) {
 export async function sittingsForParent(parentId: string) {
   const db = await getDb()
   return sittingsCol(db)
-    .find({ parentId: new ObjectId(parentId) })
+    .find({ parentId: new ObjectId(parentId), status: { $ne: 'cancelled' } })
     .sort({ startAt: -1 })
+    .toArray()
+}
+
+export async function listOpenSittings() {
+  const db = await getDb()
+  return sittingsCol(db)
+    .find({ status: 'open', startAt: { $gte: new Date() } })
+    .sort({ startAt: 1 })
     .toArray()
 }
 
@@ -41,7 +50,7 @@ export async function nearbyOpenSittings(lng: number, lat: number, maxMeters = 2
         },
       },
     })
-    .limit(30)
+    .limit(50)
     .toArray()
 }
 
@@ -68,4 +77,25 @@ export async function claimOpenSitting(sittingId: string, sitterId: ObjectId) {
 export async function attachBooking(sittingId: ObjectId, bookingId: ObjectId) {
   const db = await getDb()
   await sittingsCol(db).updateOne({ _id: sittingId }, { $set: { bookingId, updatedAt: new Date() } })
+}
+
+export async function reopenSitting(sittingId: string, parentId: string) {
+  const db = await getDb()
+  return sittingsCol(db).findOneAndUpdate(
+    { _id: new ObjectId(sittingId), parentId: new ObjectId(parentId), status: 'claimed' },
+    {
+      $set: { status: 'open', updatedAt: new Date() },
+      $unset: { claimedBySitterId: '', bookingId: '' },
+    },
+    { returnDocument: 'after' },
+  )
+}
+
+export async function cancelOpenSitting(sittingId: string, parentId: string) {
+  const db = await getDb()
+  return sittingsCol(db).findOneAndUpdate(
+    { _id: new ObjectId(sittingId), parentId: new ObjectId(parentId), status: 'open' },
+    { $set: { status: 'cancelled', updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  )
 }

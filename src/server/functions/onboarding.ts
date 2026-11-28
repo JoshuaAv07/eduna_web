@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { onboardingSchema } from '@/lib/validators/sitter'
 import { requireSession } from '@/lib/session'
 import { point } from '@/types/geo'
-import { genderAllowed, getLaunchFlags } from '@/server/db/repositories/flags'
+import { canBeSitter, getLaunchFlags } from '@/server/db/repositories/flags'
 import { findRoster, listSchools } from '@/server/db/repositories/schools'
 import { upsertSitter } from '@/server/db/repositories/sitters'
 import { findUserById, updateUser } from '@/server/db/repositories/users'
@@ -28,7 +28,7 @@ export const onboardSitterFn = createServerFn({ method: 'POST' })
       throw new Error('Sube selfie e identificación oficial primero')
     }
     const flags = await getLaunchFlags()
-    if (!user.gender || !genderAllowed(user.gender, flags)) {
+    if (!canBeSitter(user, flags)) {
       throw new Error('El lanzamiento actual solo admite niñeras mujeres')
     }
     const roster = await findRoster(data.schoolId, data.studentId)

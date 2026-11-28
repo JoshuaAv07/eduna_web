@@ -8,9 +8,13 @@ export async function getLaunchFlags(): Promise<FeatureFlags> {
   if (!doc) return DEFAULT_FLAGS
   return {
     allowedSitterGenders: doc.allowedSitterGenders ?? DEFAULT_FLAGS.allowedSitterGenders,
+    testerSitterEmails: (doc.testerSitterEmails ?? DEFAULT_FLAGS.testerSitterEmails).map((e) =>
+      e.toLowerCase(),
+    ),
   }
 }
 
-export function genderAllowed(gender: string, flags: FeatureFlags) {
-  return flags.allowedSitterGenders.includes(gender as never)
+export function canBeSitter(user: { gender?: string; email: string }, flags: FeatureFlags) {
+  if (flags.testerSitterEmails.includes(user.email.toLowerCase())) return true
+  return Boolean(user.gender && flags.allowedSitterGenders.includes(user.gender as never))
 }

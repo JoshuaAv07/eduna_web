@@ -10,7 +10,10 @@ export async function nearSitters(lng: number, lat: number, maxMeters = 15_000) 
     .find({
       available: true,
       enrollmentVerified: true,
-      gender: { $in: flags.allowedSitterGenders as Gender[] },
+      $or: [
+        { gender: { $in: flags.allowedSitterGenders as Gender[] } },
+        { testMaleOverride: true },
+      ],
       location: {
         $nearSphere: {
           $geometry: { type: 'Point', coordinates: [lng, lat] },

@@ -1,15 +1,18 @@
 import { config } from 'dotenv'
 import { createClerkClient } from '@clerk/backend'
 import { MongoClient, ObjectId } from 'mongodb'
+import { DEFAULT_FLAGS } from '../src/types/flags.ts'
 import {
   COORD_ID,
   DEMO_PASSWORD,
   SCHOOL_ID,
   coordinator,
   parents,
-  sittingTemplates,
   sitters,
+  tester,
 } from './demo-catalog.ts'
+import { ensureClerkUser, upsertAppUser, upsertSitterProfile } from './seed-people.ts'
+import { replaceDemoSittings } from './seed-sittings.ts'
 
 process.on('unhandledRejection', (err) => {
   console.error('unhandled', err)
@@ -18,7 +21,6 @@ process.on('unhandledRejection', (err) => {
 config({ path: '.env.local' })
 config({ path: '.env' })
 
-const hour = 36e5
 const schoolId = new ObjectId(SCHOOL_ID)
 const coordId = new ObjectId(COORD_ID)
 
@@ -29,24 +31,6 @@ function uri() {
   return `mongodb+srv://${user}:${pass}@${host}/`
 }
 
-async function ensureClerkUser(
-  clerk: ReturnType<typeof createClerkClient>,
-  email: string,
-  first: string,
-  last: string,
-) {
-  const existing = await clerk.users.getUserList({ emailAddress: [email], limit: 1 })
-  if (existing.data[0]) return existing.data[0]
-  return clerk.users.createUser({
-    emailAddress: [email],
-    password: DEMO_PASSWORD,
-    firstName: first,
-    lastName: last,
-    skipPasswordChecks: true,
-    legalAcceptedAt: new Date(),
-  })
-}
-
 async function main() {
   const secretKey = process.env.CLERK_SECRET_KEY
   if (!secretKey) throw new Error('CLERK_SECRET_KEY missing')
@@ -54,95 +38,94 @@ async function main() {
   const mongo = new MongoClient(uri())
   await mongo.connect()
   const db = mongo.db(process.env.MONGO_DB ?? 'eduna')
-  const users = db.collection(process.env.MONGO_COLLECTION ?? 'users')
-  const now = new Date()
-
   const parentIds: Record<string, ObjectId> = {}
-  const sitterUserIds: Record<string, ObjectId> = {}
   const sitterDocIds: Record<string, ObjectId> = {}
+
+  await db.collection('featureFlags').updateOne(
+    { _id: 'launch' },
+    { $set: { ...DEFAULT_FLAGS, testerSitterEmails: [tester.email.toLowerCase()] } },
+    { upsert: true },
+  )
+  await db.collection('schools').updateOne(
+    { _id: schoolId },
+    {
+      $set: {
+        name: 'Escuela Normal del Estado de Chihuahua',
+        campus: 'Centro',
+        city: 'Chihuahua',
+        state: 'Chih.',
+      },
+    },
+    { upsert: true },
+  )
 
   for (const p of parents) {
     const cu = await ensureClerkUser(clerk, p.email, p.first, p.last)
-    await users.updateOne(
-      { clerkId: cu.id },
-      {
-        $set: {
-          clerkId: cu.id,
-          email: p.email,
-          name: `${p.first} ${p.last}`,
-          phone: '5511111111',
-          gender: 'female',
-          modes: ['parent'],
-          activeMode: 'parent',
-          kyc: { status: 'verified', verifiedAt: now },
-          home: { type: 'Point', coordinates: [p.lng, p.lat] },
-          updatedAt: now,
-        },
-        $setOnInsert: { createdAt: now },
-      },
-      { upsert: true },
-    )
-    const doc = await users.findOne({ clerkId: cu.id })
+    const doc = await upsertAppUser(db, {
+      clerkId: cu.id,
+      email: p.email,
+      name: `${p.first} ${p.last}`,
+      gender: 'female',
+      modes: ['parent'],
+      activeMode: 'parent',
+      lng: p.lng,
+      lat: p.lat,
+      phone: '6141111111',
+    })
     if (doc?._id) parentIds[p.key] = doc._id as ObjectId
   }
 
   for (const s of sitters) {
     const cu = await ensureClerkUser(clerk, s.email, s.first, s.last)
-    await users.updateOne(
-      { clerkId: cu.id },
-      {
-        $set: {
-          clerkId: cu.id,
-          email: s.email,
-          name: `${s.first} ${s.last}`,
-          phone: '5522222222',
-          gender: 'female',
-          modes: ['parent', 'sitter'],
-          activeMode: 'sitter',
-          kyc: { status: 'verified', verifiedAt: now },
-          home: { type: 'Point', coordinates: [s.lng, s.lat] },
-          updatedAt: now,
-        },
-        $setOnInsert: { createdAt: now },
-      },
-      { upsert: true },
-    )
-    const doc = await users.findOne({ clerkId: cu.id })
+    const doc = await upsertAppUser(db, {
+      clerkId: cu.id,
+      email: s.email,
+      name: `${s.first} ${s.last}`,
+      gender: 'female',
+      modes: ['parent', 'sitter'],
+      activeMode: 'sitter',
+      lng: s.lng,
+      lat: s.lat,
+      phone: '6142222222',
+    })
     if (!doc?._id) continue
-    sitterUserIds[s.key] = doc._id as ObjectId
-    await db.collection('sitters').updateOne(
-      { userId: doc._id },
-      {
-        $set: {
-          userId: doc._id,
-          schoolId,
-          studentId: s.studentId,
-          enrollmentVerified: true,
-          coordinatorId: coordId,
-          hourlyRateMxn: s.rate,
-          available: true,
-          gender: 'female',
-          location: { type: 'Point', coordinates: [s.lng, s.lat] },
-        },
-        $setOnInsert: { hoursCompleted: 40, hoursTarget: 480, createdAt: now },
-      },
-      { upsert: true },
-    )
-    const sitter = await db.collection('sitters').findOne({ userId: doc._id })
+    const sitter = await upsertSitterProfile(db, {
+      userId: doc._id as ObjectId,
+      studentId: s.studentId,
+      name: `${s.first} ${s.last}`,
+      lng: s.lng,
+      lat: s.lat,
+      rate: s.rate,
+      gender: 'female',
+    })
     if (sitter?._id) sitterDocIds[s.key] = sitter._id as ObjectId
-    await db.collection('normalesRoster').updateOne(
-      { schoolId, studentId: s.studentId },
-      {
-        $setOnInsert: {
-          schoolId,
-          studentId: s.studentId,
-          fullName: `${s.first} ${s.last}`,
-          coordinatorId: coordId,
-          active: true,
-        },
-      },
-      { upsert: true },
-    )
+  }
+
+  const alexisClerk = await ensureClerkUser(clerk, tester.email, tester.first, tester.last)
+  const alexis = await upsertAppUser(db, {
+    clerkId: alexisClerk.id,
+    email: tester.email,
+    name: `${tester.first} ${tester.last}`,
+    gender: 'male',
+    modes: ['parent', 'sitter'],
+    activeMode: 'parent',
+    lng: tester.lng,
+    lat: tester.lat,
+    phone: '6143333333',
+  })
+  if (alexis?._id) {
+    parentIds.alexis = alexis._id as ObjectId
+    const sitter = await upsertSitterProfile(db, {
+      userId: alexis._id as ObjectId,
+      studentId: tester.studentId,
+      name: `${tester.first} ${tester.last}`,
+      lng: tester.lng,
+      lat: tester.lat,
+      rate: tester.rate,
+      gender: 'male',
+      testMaleOverride: true,
+    })
+    if (sitter?._id) sitterDocIds.alexis = sitter._id as ObjectId
   }
 
   const coordUser = await ensureClerkUser(clerk, coordinator.email, coordinator.first, coordinator.last)
@@ -151,77 +134,24 @@ async function main() {
     { $set: { email: coordinator.email, name: `${coordinator.first} ${coordinator.last}`, schoolId } },
     { upsert: true },
   )
-  await users.updateOne(
-    { clerkId: coordUser.id },
-    {
-      $set: {
-        clerkId: coordUser.id,
-        email: coordinator.email,
-        name: `${coordinator.first} ${coordinator.last}`,
-        phone: '5533333333',
-        modes: ['parent'],
-        activeMode: 'parent',
-        kyc: { status: 'verified', verifiedAt: now },
-        updatedAt: now,
-      },
-      $setOnInsert: { createdAt: now },
-    },
-    { upsert: true },
-  )
+  await upsertAppUser(db, {
+    clerkId: coordUser.id,
+    email: coordinator.email,
+    name: `${coordinator.first} ${coordinator.last}`,
+    gender: 'female',
+    modes: ['parent'],
+    activeMode: 'parent',
+    lng: tester.lng,
+    lat: tester.lat,
+    phone: '6144444444',
+  })
 
-  await db.collection('sittings').deleteMany({ notes: /^\[demo\]/ })
-  await db.collection('bookings').deleteMany({ notes: /^\[demo\]/ })
-
-  const sittingIds: ObjectId[] = []
-  for (const t of sittingTemplates) {
-    const parentId = parentIds[t.parent]
-    if (!parentId) continue
-    const result = await db.collection('sittings').insertOne({
-      parentId,
-      status: 'open',
-      address: t.address,
-      location: { type: 'Point', coordinates: [t.lng, t.lat] },
-      startAt: new Date(now.getTime() + t.hoursFromNow * hour),
-      childrenCount: t.kids,
-      notes: t.notes,
-      createdAt: now,
-      updatedAt: now,
-    })
-    sittingIds.push(result.insertedId)
-  }
-
-  const maria = sitterDocIds.maria
-  const firstSitting = sittingIds[0]
-  const lucia = parentIds.lucia
-  if (maria && firstSitting && lucia) {
-    await db.collection('sittings').updateOne(
-      { _id: firstSitting },
-      { $set: { status: 'claimed', claimedBySitterId: maria, updatedAt: now } },
-    )
-    const booking = await db.collection('bookings').insertOne({
-      parentId: lucia,
-      sitterId: maria,
-      status: 'accepted',
-      address: sittingTemplates[0].address,
-      location: { type: 'Point', coordinates: [sittingTemplates[0].lng, sittingTemplates[0].lat] },
-      startAt: new Date(now.getTime() + sittingTemplates[0].hoursFromNow * hour),
-      childrenCount: sittingTemplates[0].kids,
-      notes: '[demo] Reserva de prueba',
-      arrivalPin: '4821',
-      departurePin: '7390',
-      hoursLogged: 0,
-      createdAt: now,
-      updatedAt: now,
-    })
-    await db.collection('sittings').updateOne({ _id: firstSitting }, { $set: { bookingId: booking.insertedId } })
-  }
-
+  const count = await replaceDemoSittings(db, parentIds, sitterDocIds)
   await mongo.close()
-  console.log('Demo seed complete. Password for all test accounts:')
+  console.log('Demo seed complete. Password for generated test accounts:')
   console.log(DEMO_PASSWORD)
-  console.log('Parents:', parents.map((p) => p.email).join(', '))
-  console.log('Sitters:', sitters.map((s) => s.email).join(', '))
-  console.log('Coordinator:', coordinator.email)
+  console.log('Tester (male sitter allowlist):', tester.email)
+  console.log('Sittings:', count)
 }
 
 main().catch((err) => {

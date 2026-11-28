@@ -10,6 +10,7 @@ export type SittingDoc = {
   address: string
   location: GeoPoint
   startAt: Date
+  hours: number
   childrenCount: number
   notes: string
   claimedBySitterId?: ObjectId
@@ -22,6 +23,7 @@ export type PublicSitting = {
   id: string
   address: string
   startAt: string
+  hours: number
   childrenCount: number
   notes: string
   status: SittingStatus
