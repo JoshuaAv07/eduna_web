@@ -36,6 +36,9 @@ export async function upsertAppUser(
     lng: number
     lat: number
     phone: string
+    occupation?: string
+    workplace?: string
+    schedule?: string
   },
 ) {
   const users = db.collection(process.env.MONGO_COLLECTION ?? 'users')
@@ -52,6 +55,17 @@ export async function upsertAppUser(
         modes: input.modes,
         activeMode: input.activeMode,
         kyc: { status: 'verified', verifiedAt: now },
+        occupation:
+          input.occupation ??
+          (input.modes.includes('sitter') ? 'Estudiante de Escuela Normal' : 'Madre trabajadora'),
+        workplace:
+          input.workplace ??
+          (input.modes.includes('sitter')
+            ? 'Escuela Normal del Estado de Chihuahua'
+            : 'Empleo en Chihuahua'),
+        schedule:
+          input.schedule ??
+          (input.modes.includes('sitter') ? 'Clases lun–vie 7:00–14:00' : 'Turno lun–vie 14:00–22:00'),
         home: { type: 'Point', coordinates: [input.lng, input.lat] },
         updatedAt: now,
       },

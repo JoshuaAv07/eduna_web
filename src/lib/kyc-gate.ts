@@ -1,7 +1,16 @@
-import type { KycStatus } from '@/types/kyc'
+import type { UserDoc } from '@/types/user'
 
-export function assertKycVerified(status?: KycStatus) {
-  if (status !== 'verified') {
-    throw new Error('Sube tu identificación para publicar o tomar sittings')
+export function profileReady(user: Pick<UserDoc, 'kyc' | 'occupation' | 'workplace' | 'schedule'>) {
+  return (
+    user.kyc.status === 'verified' &&
+    Boolean(user.occupation?.trim()) &&
+    Boolean(user.workplace?.trim()) &&
+    Boolean(user.schedule?.trim())
+  )
+}
+
+export function assertProfileReady(user: Pick<UserDoc, 'kyc' | 'occupation' | 'workplace' | 'schedule'>) {
+  if (!profileReady(user)) {
+    throw new Error('Completa foto, identificación y tu horario de trabajo o estudio')
   }
 }

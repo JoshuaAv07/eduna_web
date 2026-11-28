@@ -2,6 +2,9 @@ import { z } from 'zod'
 
 export const kycMetaSchema = z.object({
   idKind: z.enum(['ine', 'passport']),
+  occupation: z.string().trim().min(2).max(80),
+  workplace: z.string().trim().min(2).max(120),
+  schedule: z.string().trim().min(2).max(200),
 })
 
 const ID_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
@@ -15,8 +18,8 @@ export function assertUpload(file: { filename: string; contentType: string; byte
   const allowed = kind === 'id' ? ID_TYPES : PHOTO_TYPES
   const type = file.contentType.toLowerCase()
   const name = file.filename.toLowerCase()
-  const okType = allowed.has(type) || (kind === 'id' && name.endsWith('.pdf') && (type === 'application/octet-stream' || !type))
-  if (!okType) {
+  const pdfOk = kind === 'id' && name.endsWith('.pdf')
+  if (!allowed.has(type) && !pdfOk) {
     throw new Error(kind === 'id' ? 'La identificación debe ser foto o PDF' : 'La foto debe ser JPG o PNG')
   }
 }

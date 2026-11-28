@@ -9,6 +9,9 @@ export function ModeNav() {
       <Link to="/sitter" className="px-2 py-1 text-ink/80 hover:text-ink">
         Sitter
       </Link>
+      <Link to="/kyc" className="px-2 py-1 text-ink/80 hover:text-ink">
+        Perfil
+      </Link>
     </nav>
   )
 }

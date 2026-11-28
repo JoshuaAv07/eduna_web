@@ -14,8 +14,12 @@ export function toPublicUser(user: UserDoc): PublicUser {
     modes: user.modes,
     activeMode: user.activeMode,
     avatarPublicUrl: user.avatarPublicUrl,
+    occupation: user.occupation,
+    workplace: user.workplace,
+    schedule: user.schedule,
     kycStatus: user.kyc.status,
-    needsSelfie: user.kyc.status !== 'verified' && !user.avatarPublicUrl,
+    needsSelfie: !user.avatarPublicUrl,
+    hasIdDocument: Boolean(user.kyc.idPrivatePath),
   }
 }
 
@@ -87,8 +91,9 @@ export async function setActiveMode(id: string, mode: AccountMode) {
 
 export async function updateUser(id: string, patch: Partial<UserDoc>) {
   const db = await getDb()
-  await usersCol(db).updateOne(
-    { _id: new ObjectId(id) },
-    { $set: { ...patch, updatedAt: new Date() } },
-  )
+  const $set: Record<string, unknown> = { updatedAt: new Date() }
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined) $set[key] = value
+  }
+  await usersCol(db).updateOne({ _id: new ObjectId(id) }, { $set })
 }

@@ -1,69 +1,70 @@
 import { createServerFn } from '@tanstack/react-start'
+import { packFormFile, unpackFile } from '@/lib/form-file'
 import { assertUpload, kycMetaSchema } from '@/lib/validators/kyc'
 import { requireSession } from '@/lib/session'
 import { storeUpload } from '@/lib/storage'
+import type { KycRecord } from '@/types/kyc'
 import { findUserById, toPublicUser, updateUser } from '@/server/db/repositories/users'
 
-async function fileFromForm(form: FormData, key: string, required: boolean) {
-  const value = form.get(key)
-  if (!(value instanceof File) || value.size < 1) {
-    if (!required) return null
-    throw new Error(`Falta el archivo ${key}`)
-  }
-  return {
-    filename: value.name,
-    contentType: value.type || 'application/octet-stream',
-    bytes: Buffer.from(await value.arrayBuffer()),
-  }
-}
-
 export const submitKycFn = createServerFn({ method: 'POST' })
-  .validator((input: unknown) => {
+  .validator(async (input: unknown) => {
     if (!(input instanceof FormData)) throw new Error('Se esperaba FormData')
-    const meta = kycMetaSchema.parse({ idKind: input.get('idKind') })
-    return { form: input, meta }
+    const meta = kycMetaSchema.parse({
+      idKind: input.get('idKind'),
+      occupation: input.get('occupation'),
+      workplace: input.get('workplace'),
+      schedule: input.get('schedule'),
+    })
+    return {
+      ...meta,
+      selfie: await packFormFile(input, 'selfie'),
+      idDocument: await packFormFile(input, 'idDocument'),
+    }
   })
   .handler(async ({ data }) => {
     const session = await requireSession()
     if (session.role !== 'user') throw new Error('No autorizado')
     const user = await findUserById(session.userId)
     if (!user) throw new Error('Usuario no encontrado')
-    const needsSelfie = !user.avatarPublicUrl
-    const selfie = await fileFromForm(data.form, 'selfie', needsSelfie)
-    const idDoc = await fileFromForm(data.form, 'idDocument', true)
-    if (!idDoc) throw new Error('Falta la identificación')
-    assertUpload(idDoc, 'id')
+    const selfie = data.selfie ? unpackFile(data.selfie) : null
+    const idDoc = data.idDocument ? unpackFile(data.idDocument) : null
+    if (!user.avatarPublicUrl && !selfie) throw new Error('Sube una foto tuya')
+    if (user.kyc.status !== 'verified' && !user.kyc.idPrivatePath && !idDoc) {
+      throw new Error('Sube tu identificación')
+    }
     if (selfie) assertUpload(selfie, 'photo')
+    if (idDoc) assertUpload(idDoc, 'id')
 
-    const privateId = await storeUpload({
-      ownerId: session.userId,
-      folder: 'kyc',
-      access: 'private',
-      ...idDoc,
-    })
     let avatarUrl = user.avatarPublicUrl
     if (selfie) {
-      const publicAvatar = await storeUpload({
-        ownerId: session.userId,
-        folder: 'avatars',
-        access: 'public',
-        ...selfie,
-      })
-      avatarUrl = publicAvatar.url
+      const stored = await storeUpload({ ownerId: session.userId, folder: 'avatars', access: 'public', ...selfie })
+      avatarUrl = stored.url
     }
 
-    const now = new Date()
+    const kyc: KycRecord = {
+      status: user.kyc.idPrivatePath || idDoc ? 'verified' : user.kyc.status,
+      idKind: data.idKind,
+      selfiePublicUrl: avatarUrl,
+      idPrivatePath: user.kyc.idPrivatePath,
+      idPrivateUrl: user.kyc.idPrivateUrl,
+      submittedAt: user.kyc.submittedAt,
+      verifiedAt: user.kyc.verifiedAt,
+    }
+    if (idDoc) {
+      const stored = await storeUpload({ ownerId: session.userId, folder: 'kyc', access: 'private', ...idDoc })
+      kyc.idPrivatePath = stored.path
+      kyc.idPrivateUrl = stored.url
+      kyc.submittedAt = new Date()
+      kyc.status = 'verified'
+      kyc.verifiedAt = new Date()
+    }
+
     await updateUser(session.userId, {
       avatarPublicUrl: avatarUrl,
-      kyc: {
-        status: 'verified',
-        selfiePublicUrl: avatarUrl,
-        idKind: data.meta.idKind,
-        idPrivatePath: privateId.path,
-        idPrivateUrl: privateId.url,
-        submittedAt: now,
-        verifiedAt: now,
-      },
+      occupation: data.occupation,
+      workplace: data.workplace,
+      schedule: data.schedule,
+      kyc,
     })
     const next = await findUserById(session.userId)
     if (!next) throw new Error('Usuario no encontrado')

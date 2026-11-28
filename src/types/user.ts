@@ -15,6 +15,9 @@ export type UserDoc = {
   modes: AccountMode[]
   activeMode: AccountMode
   avatarPublicUrl?: string
+  occupation?: string
+  workplace?: string
+  schedule?: string
   kyc: KycRecord
   home?: GeoPoint
   createdAt: Date
@@ -31,6 +34,10 @@ export type PublicUser = {
   modes: AccountMode[]
   activeMode: AccountMode
   avatarPublicUrl?: string
+  occupation?: string
+  workplace?: string
+  schedule?: string
   kycStatus: KycRecord['status']
   needsSelfie: boolean
+  hasIdDocument: boolean
 }
