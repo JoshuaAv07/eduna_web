@@ -3,7 +3,6 @@ import {
   bookingsCol,
   coordinatorsCol,
   sittingsCol,
-  flagsCol,
   hoursCol,
   rosterCol,
   schoolsCol,
@@ -34,7 +33,6 @@ export async function ensureIndexes(db: Db) {
       { key: { location: '2dsphere' }, name: 'sittings_location_2dsphere' },
     ]),
     hoursCol(db).createIndex({ sitterId: 1, createdAt: -1 }, { name: 'hours_sitter' }),
-    flagsCol(db).createIndex({ _id: 1 }, { unique: true, name: 'flags_id' }),
     schoolsCol(db).createIndex({ name: 1 }, { unique: true, name: 'schools_name' }),
     rosterCol(db).createIndex(
       { schoolId: 1, studentId: 1 },

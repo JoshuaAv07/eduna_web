@@ -1,0 +1,14 @@
+{
+  "auth_email": {
+    "used_for_sign_up": true,
+    "used_for_sign_in": true,
+    "required_for_sign_up": true,
+    "sign_in_strategies": ["email_code"],
+    "verification_strategies": ["email_code"],
+    "verify_at_sign_up": false
+  },
+  "auth_password": {
+    "enabled": true,
+    "min_length": 8
+  }
+}

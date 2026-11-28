@@ -33,7 +33,14 @@ export async function getDb(): Promise<Db> {
   const { db } = mongoEnv()
   const database = client.db(db)
   const store = cache()
-  if (!store.indexes) store.indexes = ensureIndexes(database)
-  await store.indexes
+  const pending = store.indexes ?? ensureIndexes(database)
+  store.indexes = pending
+  try {
+    await pending
+  } catch {
+    store.indexes = undefined
+    store.indexes = ensureIndexes(database)
+    await store.indexes
+  }
   return database
 }
