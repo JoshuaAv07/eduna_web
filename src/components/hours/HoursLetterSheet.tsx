@@ -5,7 +5,7 @@ export function HoursLetterSheet({ letter }: { letter: PublicHoursLetter }) {
   const workDates = letter.workDates.map((d) => formatLongDate(d)).join('; ')
 
   return (
-    <article className="print-sheet border border-ink/20 bg-[#f7ebe3] p-8 text-ink">
+    <article className="print-sheet border border-ink/20 bg-white p-8 text-ink">
       <p className="text-center text-xs uppercase tracking-[0.2em] text-mute">Eduna · Servicio social</p>
       <h1 className="font-display mt-3 text-center text-3xl font-bold uppercase">
         Constancia de horas cumplidas
