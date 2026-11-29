@@ -43,7 +43,14 @@ export async function readStoredFile(id: string) {
 
 export async function displayAvatarUrl(url?: string) {
   if (!url) return url
-  if (url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) return url
+  if (
+    url.startsWith('data:') ||
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('/demo/')
+  ) {
+    return url
+  }
   const id = url.split('/').pop()
   if (!id) return url
   const file = await getStoredFile(id)
