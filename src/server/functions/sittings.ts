@@ -36,28 +36,23 @@ export const postSittingFn = createServerFn({ method: 'POST' })
     if (!parent) throw new Error('Usuario no encontrado')
     assertProfileReady(parent)
     const now = new Date()
-    const created = []
-    for (let i = 0; i < data.durationHours; i++) {
-      const startAt = atPlaceHour(data.date, data.startHour + i)
-      if (startAt.getTime() <= now.getTime()) {
-        throw new Error('Cada hora debe ser futura')
-      }
-      created.push(
-        await insertSitting({
-          parentId: new ObjectId(session.userId),
-          status: 'open',
-          address: data.address,
-          location: point(data.lng, data.lat),
-          startAt,
-          hours: 1,
-          childrenCount: data.childrenCount,
-          notes: data.notes ?? '',
-          createdAt: now,
-          updatedAt: now,
-        }),
-      )
+    const startAt = atPlaceHour(data.date, data.startHour)
+    if (startAt.getTime() <= now.getTime()) {
+      throw new Error('La hora de inicio debe ser futura')
     }
-    return created.map(toPublicSitting)
+    const sitting = await insertSitting({
+      parentId: new ObjectId(session.userId),
+      status: 'open',
+      address: data.address,
+      location: point(data.lng, data.lat),
+      startAt,
+      hours: data.durationHours,
+      childrenCount: data.childrenCount,
+      notes: data.notes ?? '',
+      createdAt: now,
+      updatedAt: now,
+    })
+    return [toPublicSitting(sitting)]
   })
 
 export const mySittingsFn = createServerFn({ method: 'GET' }).handler(async () => {

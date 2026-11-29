@@ -31,11 +31,11 @@ export function MySittings({ sittings }: { sittings: PublicSitting[] }) {
       <ul className="space-y-3">
         {sittings.map((s) => (
           <li key={s.id} className="border border-ink/10 bg-sage p-4">
-            <p className="font-display text-lg font-bold uppercase">{s.address}</p>
+            <p className="font-display line-clamp-2 text-lg font-bold uppercase">{s.address}</p>
             <p className="text-sm text-mute">
               {formatHourSlot(s.startAt, s.hours)} · {s.childrenCount} niños · {s.status}
             </p>
-            {s.notes ? <p className="mt-1 text-sm">{s.notes}</p> : null}
+            <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm">{s.notes || ' '}</p>
             {s.status === 'claimed' ? (
               <button type="button" onClick={() => void onAction(s.id, 'release')} className="mt-3 bg-rose px-3 py-1.5 text-xs font-semibold uppercase">
                 Liberar hora

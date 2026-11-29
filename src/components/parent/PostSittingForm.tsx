@@ -38,7 +38,7 @@ export function PostSittingForm() {
   return (
     <form action={onSubmit} className="space-y-3 border border-ink/10 bg-peach p-5">
       <h2 className="font-display text-lg font-bold uppercase">Publicar sitting</h2>
-      <p className="text-sm text-mute">Horas completas (9:00, 10:00…). Cada hora se puede liberar aparte.</p>
+      <p className="text-sm text-mute">Un sitting por publicación. Elige inicio y cuántas horas cubre.</p>
       <label className="block text-xs font-semibold tracking-wide uppercase text-mute">
         Dirección
         <input name="address" required className="mt-1 w-full border border-ink/10 bg-cream px-3 py-2" />

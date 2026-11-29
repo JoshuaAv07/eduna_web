@@ -6,9 +6,9 @@ export function FindSittings({ sittings }: { sittings: PublicSitting[] }) {
     return <p className="text-sm text-mute">No hay sittings abiertos por ahora.</p>
   }
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {sittings.map((sitting) => (
-        <li key={sitting.id}>
+        <li key={sitting.id} className="h-full">
           <SittingCard sitting={sitting} />
         </li>
       ))}
