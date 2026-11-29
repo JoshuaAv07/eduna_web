@@ -11,15 +11,24 @@ const ID_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'application/
 const PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const MAX_BYTES = 8 * 1024 * 1024
 
-export function assertUpload(file: { filename: string; contentType: string; bytes: Buffer }, kind: 'id' | 'photo') {
+export function assertUpload(
+  file: { filename: string; contentType: string; bytes: Buffer },
+  kind: 'id' | 'photo' | 'png',
+) {
   if (file.bytes.length < 1 || file.bytes.length > MAX_BYTES) {
     throw new Error('El archivo debe pesar menos de 8 MB')
   }
-  const allowed = kind === 'id' ? ID_TYPES : PHOTO_TYPES
   const type = file.contentType.toLowerCase()
   const name = file.filename.toLowerCase()
+  if (kind === 'png') {
+    if (type !== 'image/png' && !name.endsWith('.png')) {
+      throw new Error('La firma debe ser un archivo PNG')
+    }
+    return
+  }
+  const allowed = kind === 'id' ? ID_TYPES : PHOTO_TYPES
   const pdfOk = kind === 'id' && name.endsWith('.pdf')
   if (!allowed.has(type) && !pdfOk) {
-    throw new Error(kind === 'id' ? 'La identificación debe ser foto o PDF' : 'La foto debe ser JPG o PNG')
+    throw new Error(kind === 'id' ? 'Sube foto o PDF' : 'La foto debe ser JPG o PNG')
   }
 }

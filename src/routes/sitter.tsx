@@ -20,13 +20,14 @@ function SitterPage() {
   const { sittings, completed, letters } = Route.useLoaderData()
   return (
     <main className="mx-auto max-w-6xl px-6 py-10">
-      <h1 className="font-display text-2xl font-bold uppercase">Sittings abiertos</h1>
+      <h1 className="font-display text-2xl font-bold uppercase">Panel sitter</h1>
       <p className="mt-2 mb-6 text-sm text-mute">
-        Toma un sitting. El PIN de llegada se genera al aceptarlo.
+        Reclama tu carta de horas, revisa sittings completados y toma horas abiertas.
       </p>
-      <FindSittings sittings={sittings} />
-      <CompletedSittings sittings={completed} />
       <ClaimHoursLetter letters={letters} />
+      <CompletedSittings sittings={completed} />
+      <h2 className="font-display mt-10 mb-4 text-lg font-bold uppercase">Sittings abiertos</h2>
+      <FindSittings sittings={sittings} />
     </main>
   )
 }

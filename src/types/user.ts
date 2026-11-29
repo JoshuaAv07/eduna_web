@@ -18,6 +18,9 @@ export type UserDoc = {
   occupation?: string
   workplace?: string
   schedule?: string
+  signaturePublicUrl?: string
+  constanciaPrivatePath?: string
+  constanciaPrivateUrl?: string
   kyc: KycRecord
   home?: GeoPoint
   createdAt: Date
@@ -37,7 +40,10 @@ export type PublicUser = {
   occupation?: string
   workplace?: string
   schedule?: string
+  signaturePublicUrl?: string
   kycStatus: KycRecord['status']
   needsSelfie: boolean
   hasIdDocument: boolean
+  hasSignature: boolean
+  hasConstancia: boolean
 }

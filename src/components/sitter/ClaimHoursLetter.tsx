@@ -20,7 +20,7 @@ export function ClaimHoursLetter({ letters }: { letters: PublicHoursLetter[] }) 
   }
 
   return (
-    <section className="mt-10 border border-ink/10 bg-lilac/40 p-5">
+    <section className="border border-ink/10 bg-lilac/40 p-5">
       <h2 className="font-display text-lg font-bold uppercase">Reclamar carta de horas cumplidas</h2>
       <p className="mt-2 text-sm text-mute">
         Cuando un padre emite tu constancia, reclámala aquí y entrégala firmada en tu escuela.

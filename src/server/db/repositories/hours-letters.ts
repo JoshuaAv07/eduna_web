@@ -20,6 +20,8 @@ export function toPublicLetter(doc: HoursLetterDoc): PublicHoursLetter {
     place: doc.place,
     issuedAt: doc.issuedAt.toISOString(),
     status: doc.status,
+    parentSignatureUrl: doc.parentSignatureUrl,
+    sitterSignatureUrl: doc.sitterSignatureUrl,
   }
 }
 

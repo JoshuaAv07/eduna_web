@@ -14,7 +14,7 @@ export async function storeUpload(input: {
   contentType: string
   bytes: Buffer
   access: 'public' | 'private'
-  folder: 'avatars' | 'kyc'
+  folder: 'avatars' | 'kyc' | 'signatures' | 'constancia'
 }): Promise<StoredFile> {
   const token = blobToken()
   const pathname = `${input.folder}/${input.ownerId}/${input.filename}`

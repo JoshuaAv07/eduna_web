@@ -14,7 +14,7 @@ function KycPage() {
   return (
     <main className="mx-auto max-w-lg px-6 py-10">
       <h1 className="font-display mb-2 text-2xl font-bold uppercase">Tu perfil</h1>
-      <p className="mb-4 text-sm text-mute">Foto, identificación y horario para publicar o tomar sittings.</p>
+      <p className="mb-4 text-sm text-mute">Foto, identificación, firma PNG y, si eres sitter, constancia de estudios.</p>
       <KycForm profile={profile} />
     </main>
   )

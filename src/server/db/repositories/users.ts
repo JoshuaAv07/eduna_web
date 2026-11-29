@@ -17,9 +17,12 @@ export function toPublicUser(user: UserDoc): PublicUser {
     occupation: user.occupation,
     workplace: user.workplace,
     schedule: user.schedule,
+    signaturePublicUrl: user.signaturePublicUrl,
     kycStatus: user.kyc.status,
     needsSelfie: !user.avatarPublicUrl,
     hasIdDocument: Boolean(user.kyc.idPrivatePath),
+    hasSignature: Boolean(user.signaturePublicUrl),
+    hasConstancia: Boolean(user.constanciaPrivatePath),
   }
 }
 

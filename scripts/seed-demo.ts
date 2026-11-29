@@ -12,6 +12,7 @@ import {
   tester,
 } from './demo-catalog.ts'
 import { ensureClerkUser, upsertAppUser, upsertSitterProfile } from './seed-people.ts'
+import { attachDemoDocs } from './seed-uploads.ts'
 import { replaceDemoSittings } from './seed-sittings.ts'
 
 process.on('unhandledRejection', (err) => {
@@ -30,6 +31,7 @@ async function main() {
   const db = mongo.db(mongoEnv().db)
   const parentIds: Record<string, ObjectId> = {}
   const sitterDocIds: Record<string, ObjectId> = {}
+  const demoPeople: { id: ObjectId; email: string; isSitter: boolean }[] = []
 
   await db.collection('featureFlags').updateOne(
     { _id: 'launch' },
@@ -62,7 +64,10 @@ async function main() {
       lat: p.lat,
       phone: '6141111111',
     })
-    if (doc?._id) parentIds[p.key] = doc._id as ObjectId
+    if (doc?._id) {
+      parentIds[p.key] = doc._id as ObjectId
+      demoPeople.push({ id: doc._id as ObjectId, email: p.email, isSitter: false })
+    }
   }
 
   for (const s of sitters) {
@@ -79,6 +84,7 @@ async function main() {
       phone: '6142222222',
     })
     if (!doc?._id) continue
+    demoPeople.push({ id: doc._id as ObjectId, email: s.email, isSitter: true })
     const sitter = await upsertSitterProfile(db, {
       userId: doc._id as ObjectId,
       studentId: s.studentId,
@@ -105,6 +111,7 @@ async function main() {
   })
   if (alexis?._id) {
     parentIds.alexis = alexis._id as ObjectId
+    demoPeople.push({ id: alexis._id as ObjectId, email: tester.email, isSitter: true })
     const sitter = await upsertSitterProfile(db, {
       userId: alexis._id as ObjectId,
       studentId: tester.studentId,
@@ -136,6 +143,7 @@ async function main() {
     phone: '6144444444',
   })
 
+  await attachDemoDocs(db, demoPeople)
   const count = await replaceDemoSittings(db, parentIds, sitterDocIds)
   await mongo.close()
   console.log('Demo seed complete. Password for generated test accounts:')

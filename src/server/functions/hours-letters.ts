@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { displayAvatarUrl } from '@/lib/storage'
 import { generateLetterSchema, letterIdSchema } from '@/lib/validators/hours-letter'
 import { requireSession } from '@/lib/session'
 import {
@@ -66,6 +67,8 @@ export const generateLetterFn = createServerFn({ method: 'POST' })
       place: letterPlace(),
       issuedAt: new Date(),
       status: 'issued',
+      parentSignatureUrl: parent.signaturePublicUrl,
+      sitterSignatureUrl: sitterUser?.signaturePublicUrl,
     })
     return toPublicLetter(letter)
   })
@@ -96,5 +99,10 @@ export const letterFn = createServerFn({ method: 'GET' })
       letter.parentId.toHexString() === session.userId ||
       letter.sitterUserId.toHexString() === session.userId
     if (!allowed) throw new Error('No puedes ver esta carta')
-    return toPublicLetter(letter)
+    const publicLetter = toPublicLetter(letter)
+    return {
+      ...publicLetter,
+      parentSignatureUrl: await displayAvatarUrl(publicLetter.parentSignatureUrl),
+      sitterSignatureUrl: await displayAvatarUrl(publicLetter.sitterSignatureUrl),
+    }
   })

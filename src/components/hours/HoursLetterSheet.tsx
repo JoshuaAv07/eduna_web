@@ -23,17 +23,27 @@ export function HoursLetterSheet({ letter }: { letter: PublicHoursLetter }) {
         Lugar y fecha de emisión: {letter.place} · {formatLongDate(letter.issuedAt)}
       </p>
       <div className="mt-16 grid gap-12 sm:grid-cols-2">
-        <SignatureBlock role="Madre, padre o tutor" name={letter.parentName} />
-        <SignatureBlock role="Estudiante / sitter" name={letter.sitterName} />
+        <SignatureBlock
+          role="Madre, padre o tutor"
+          name={letter.parentName}
+          src={letter.parentSignatureUrl}
+        />
+        <SignatureBlock
+          role="Estudiante / sitter"
+          name={letter.sitterName}
+          src={letter.sitterSignatureUrl}
+        />
       </div>
     </article>
   )
 }
 
-function SignatureBlock({ role, name }: { role: string; name: string }) {
+function SignatureBlock({ role, name, src }: { role: string; name: string; src?: string }) {
   return (
     <div className="text-center">
-      <div className="mb-3 h-16 border-b border-ink/40" />
+      <div className="mb-2 flex h-20 items-end justify-center border-b border-ink/40">
+        {src ? <img src={src} alt={`Firma de ${name}`} className="max-h-16 max-w-[220px] object-contain" /> : null}
+      </div>
       <p className="text-sm font-semibold">{name}</p>
       <p className="text-xs uppercase tracking-wide text-mute">{role}</p>
       <p className="mt-1 text-xs text-mute">Nombre y firma</p>

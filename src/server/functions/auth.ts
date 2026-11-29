@@ -12,5 +12,9 @@ export const profileFn = createServerFn({ method: 'GET' }).handler(async () => {
   const user = await findUserById(session.userId)
   if (!user) throw new Error('Usuario no encontrado')
   const publicUser = toPublicUser(user)
-  return { ...publicUser, avatarPublicUrl: await displayAvatarUrl(user.avatarPublicUrl) }
+  return {
+    ...publicUser,
+    avatarPublicUrl: await displayAvatarUrl(user.avatarPublicUrl),
+    signaturePublicUrl: await displayAvatarUrl(user.signaturePublicUrl),
+  }
 })

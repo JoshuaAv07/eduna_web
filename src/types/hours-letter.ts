@@ -17,6 +17,8 @@ export type HoursLetterDoc = {
   issuedAt: Date
   status: HoursLetterStatus
   claimedAt?: Date
+  parentSignatureUrl?: string
+  sitterSignatureUrl?: string
 }
 
 export type PublicHoursLetter = {
@@ -30,4 +32,6 @@ export type PublicHoursLetter = {
   place: string
   issuedAt: string
   status: HoursLetterStatus
+  parentSignatureUrl?: string
+  sitterSignatureUrl?: string
 }

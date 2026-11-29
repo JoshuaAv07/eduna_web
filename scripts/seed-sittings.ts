@@ -1,6 +1,7 @@
 import { ObjectId, type Db } from 'mongodb'
 import { atPlaceHour, ymdInPlace } from '../src/lib/hours.ts'
 import { DEFAULT_PLACE } from '../src/lib/place.ts'
+import { mongoEnv } from '../src/lib/env.ts'
 import { sittingTemplates, tester, type SittingSeed } from './demo-catalog.ts'
 
 const COMPLETED_INDEXES = [0, 3, 6]
@@ -102,6 +103,11 @@ async function completeForAlexis(
     { _id: alexisSitter },
     { $set: { hoursCompleted: 40 + hours } },
   )
+  const users = db.collection(mongoEnv().collection)
+  const lucia = parentIds.lucia
+    ? await users.findOne({ _id: parentIds.lucia })
+    : null
+  const alexis = await users.findOne({ _id: alexisUser })
   await db.collection('hoursLetters').insertOne({
     parentId: parentIds.lucia ?? alexisUser,
     sitterId: alexisSitter,
@@ -115,5 +121,7 @@ async function completeForAlexis(
     place: `${DEFAULT_PLACE.city}, ${DEFAULT_PLACE.state}`,
     issuedAt: now,
     status: 'issued',
+    parentSignatureUrl: lucia?.signaturePublicUrl,
+    sitterSignatureUrl: alexis?.signaturePublicUrl,
   })
 }
